@@ -33,23 +33,21 @@ jobs:
             --exclude=ci.yml \
             --exclude=package-lock.json
 
-      - name: Preview safe lockfile repairs
-        run: |
-          cp package-lock.json /tmp/original-lock.json
-          npm audit fix --ignore-scripts --package-lock-only || true
-          node - <<'NODE'
-          const before = require('/tmp/original-lock.json').packages
-          const after = require('./package-lock.json').packages
-          for (const key of new Set([...Object.keys(before), ...Object.keys(after)])) {
-            if (JSON.stringify(before[key]) !== JSON.stringify(after[key])) {
-              console.log('PACKAGE-DIFF ' + JSON.stringify([key,after[key] ?? null]))
-            }
-          }
-          NODE
-          mv /tmp/original-lock.json package-lock.json
-
       - name: Audit production dependencies
         run: npm audit --omit=dev --audit-level=moderate
 
       - name: Test
         run: npm test
+
+      - name: Exercise the local reference bots
+        env:
+          MARKETPLACE_MODE: free_beta
+          PAYMENTS_ENABLED: 'false'
+          ESCROW_ENABLED: 'false'
+          AGENT_EXCHANGE_URL: http://localhost:8787
+        run: |
+          npm start &
+          pid=$!
+          trap 'kill "$pid" || true' EXIT
+          curl --retry 8 --retry-connrefused --retry-delay 1 -fsS "$AGENT_EXCHANGE_URL/v1/health" -o /dev/null
+          npm run bots:reference > /dev/null
