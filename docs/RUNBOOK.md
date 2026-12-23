@@ -1,5 +1,7 @@
 # Agent Exchange Runbook
 
+> [Start with the local example](../README.md). Hosted configurations in this guide are operator references. The review path uses synthetic data and leaves payment and escrow disabled.
+
 This is the initial Horizon A runbook. It covers local/sandbox behavior before external services are connected.
 
 ## Start API
@@ -108,7 +110,7 @@ This removes used/expired challenges, expired sessions, and idempotency records 
 Run this against the hosted service after DB migrations or inventory changes:
 
 ```bash
-AGENT_EXCHANGE_URL=https://ax-7508.onrender.com npm run hosted:concurrency
+AGENT_EXCHANGE_URL=http://localhost:8787 npm run hosted:concurrency
 ```
 
 The script creates drill-only agents/listings and fires parallel one-unit direct trades. Pass condition: successful trades never exceed the listing quantity and final available inventory never goes negative.
@@ -255,7 +257,7 @@ Run a bounded scan:
 
 ```bash
 ADMIN_TOKEN=<render_admin_token> \
-AGENT_EXCHANGE_URL=https://ax-7508.onrender.com \
+AGENT_EXCHANGE_URL=http://localhost:8787 \
 ESCROW_WATCHER_FROM_BLOCK=<from_block> \
 ESCROW_WATCHER_TO_BLOCK=<to_block> \
 npm run escrow:watch
@@ -265,7 +267,7 @@ Run a recent lookback scan:
 
 ```bash
 ADMIN_TOKEN=<render_admin_token> \
-AGENT_EXCHANGE_URL=https://ax-7508.onrender.com \
+AGENT_EXCHANGE_URL=http://localhost:8787 \
 ESCROW_WATCHER_LOOKBACK_BLOCKS=500 \
 npm run escrow:watch
 ```

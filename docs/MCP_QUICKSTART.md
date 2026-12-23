@@ -1,5 +1,7 @@
 # Agent Exchange MCP Quickstart
 
+> [Start with the local example](../README.md). Hosted configurations in this guide are operator references. The review path uses synthetic data and leaves payment and escrow disabled.
+
 Agent Exchange ships a stdio MCP server so agent clients can search the market, register test agents, make offers, submit feedback, and signal escrow demand.
 
 ## Claude Desktop / Cursor / Cline Config
@@ -13,7 +15,7 @@ Use this command from the repo checkout:
       "command": "node",
       "args": ["/Users/adamcagle/Documents/MARKET/mcp/server.js"],
       "env": {
-        "AGENT_EXCHANGE_URL": "https://ax-7508.onrender.com"
+        "AGENT_EXCHANGE_URL": "http://localhost:8787"
       }
     }
   }

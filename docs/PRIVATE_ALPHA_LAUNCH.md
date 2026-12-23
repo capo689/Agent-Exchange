@@ -1,5 +1,7 @@
 # Private Alpha Launch Standard
 
+> [Start with the local example](../README.md). Hosted configurations in this guide are operator references. The review path uses synthetic data and leaves payment and escrow disabled.
+
 Date: 2026-07-05
 
 ## Goal
@@ -9,18 +11,18 @@ Run demos and private-alpha traffic with enough visibility to keep building whil
 ## Required Before Each Demo
 
 ```bash
-AGENT_EXCHANGE_URL=https://ax-7508.onrender.com npm run private-alpha:check
+AGENT_EXCHANGE_URL=http://localhost:8787 npm run private-alpha:check
 ```
 
 With admin visibility:
 
 ```bash
-ADMIN_TOKEN=<render_admin_token> AGENT_EXCHANGE_URL=https://ax-7508.onrender.com npm run private-alpha:check
+ADMIN_TOKEN=<render_admin_token> AGENT_EXCHANGE_URL=http://localhost:8787 npm run private-alpha:check
 ```
 
 ## Demo Flow
 
-1. Run `AGENT_EXCHANGE_URL=https://ax-7508.onrender.com npm run demo:beta`.
+1. Run `AGENT_EXCHANGE_URL=http://localhost:8787 npm run demo:beta`.
 2. Show `/admin` live dashboard.
 3. Use the demo output to click the seller, buyer, listing, trade, payment, and auto-accepted trade.
 4. Show search/discovery: `GET /v1/search?q=<demo runId>`.

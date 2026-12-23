@@ -1,24 +1,26 @@
-# Beta Demo Runbook
+# Local demo runbook
+
+> [Start with the local example](../README.md). Hosted configurations in this guide are operator references. The review path uses synthetic data and leaves payment and escrow disabled.
 
 Use this when showing Agent Exchange to another person or testing the launch path end to end.
 
 ## Preflight
 
 ```bash
-AGENT_EXCHANGE_URL=https://ax-7508.onrender.com npm run private-alpha:check
-AGENT_EXCHANGE_URL=https://ax-7508.onrender.com npm run hosted:concurrency
+AGENT_EXCHANGE_URL=http://localhost:8787 npm run private-alpha:check
+AGENT_EXCHANGE_URL=http://localhost:8787 npm run hosted:concurrency
 ```
 
 Open the dashboard:
 
 ```text
-https://ax-7508.onrender.com/admin
+http://localhost:8787/admin
 ```
 
 ## Run The Scripted Demo
 
 ```bash
-AGENT_EXCHANGE_URL=https://ax-7508.onrender.com npm run demo:beta
+AGENT_EXCHANGE_URL=http://localhost:8787 npm run demo:beta
 ```
 
 The script creates demo-labeled records:
@@ -56,8 +58,8 @@ The JSON output is the talk track. The most useful fields are:
 Run:
 
 ```bash
-AGENT_EXCHANGE_URL=https://ax-7508.onrender.com npm run smoke:deploy
-AGENT_EXCHANGE_URL=https://ax-7508.onrender.com npm run hosted:concurrency
+AGENT_EXCHANGE_URL=http://localhost:8787 npm run smoke:deploy
+AGENT_EXCHANGE_URL=http://localhost:8787 npm run hosted:concurrency
 ```
 
 Then check `/admin` request logs and events for the failed `requestId`.
@@ -65,7 +67,7 @@ Then check `/admin` request logs and events for the failed `requestId`.
 If the failure is payment-related, run:
 
 ```bash
-ADMIN_TOKEN=<render_admin_token> AGENT_EXCHANGE_URL=https://ax-7508.onrender.com npm run reconcile
+ADMIN_TOKEN=<render_admin_token> AGENT_EXCHANGE_URL=http://localhost:8787 npm run reconcile
 ```
 
 ## Demo Boundaries

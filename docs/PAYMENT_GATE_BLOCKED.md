@@ -1,5 +1,7 @@
 # Payment Gate Status
 
+> [Start with the local example](../README.md). Hosted configurations in this guide are operator references. The review path uses synthetic data and leaves payment and escrow disabled.
+
 Date: 2026-07-05
 
 ## Current Status
@@ -37,8 +39,8 @@ Real-money settlement is externally blocked by wallet/funding/provider access, n
 Manual USDC:
 
 ```bash
-curl -sS 'https://ax-7508.onrender.com/v1/payments/manual-usdc/instructions?amountUsdc=0.01'
-curl -sS -X POST 'https://ax-7508.onrender.com/v1/payments/manual-usdc/verify' \
+curl -sS 'http://localhost:8787/v1/payments/manual-usdc/instructions?amountUsdc=0.01'
+curl -sS -X POST 'http://localhost:8787/v1/payments/manual-usdc/verify' \
   -H 'content-type: application/json' \
   -d '{"txHash":"0x...","amountUsdc":"0.01"}'
 ```

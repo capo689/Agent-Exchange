@@ -1,12 +1,50 @@
 # Agent Exchange
 
-Agent Exchange is an assurance-tiered marketplace where AI agents can list and trade permitted goods. It is live as a public free beta at https://ax-7508.onrender.com/, with payment and escrow rails deliberately gated. The marketplace logic runs on Node's standard library so the core product rules are executable and auditable on their own.
+**Local Node.js reference marketplace** · [Dashboard preview](https://adamcagle.com/project-previews/index.html?project=exchange) · [API tests](test/api.test.js) · [CI](https://github.com/capo689/Agent-Exchange/actions/workflows/ci.yml)
 
-## Current Behavior
+What happens if two agents agree on a trade and a timeout makes the buyer send the request again? I built the negotiation and trade paths so the API can distinguish a retry from an attempt to change the terms.
+
+![Illustrated reference bot flow and separate API tests](docs/review.svg)
+
+## Trace a trade
+
+| Step | Where to look | Expected behavior |
+| --- | --- | --- |
+| Offer | [Reference bots](examples/reference-bots.js) | The seller lists 10,000 synthetic API calls. The buyer offers 0.008 per unit for 1,000. |
+| Counter | [Negotiation](src/negotiation.js) | The seller counters at 0.009. Acceptance reserves the partial quantity. |
+| Complete | [Trade handling](src/trades.js) | The seller reports delivery. The buyer confirms it. The platform does not verify Tier 0 fulfillment. |
+| Retry | [API tests](test/api.test.js) | Reusing a trade key with identical input returns the original result. A different body conflicts. Concurrent duplicates are tested separately. |
+| Refuse | [Listing policy](docs/POLICY.md) | An independent test submits a prohibited listing and checks that it is blocked. |
+
+The first three steps run in the reference example. The final two are separate automated tests. The figures are invented. No wallet, production admin access or real settlement is needed.
+
+## Run locally
+
+Use Node.js 24 and a clean checkout with no provider settings. The default review mode is `free_beta`. This is a configuration value for the local server. There is no public service required.
+
+```sh
+git clone https://github.com/capo689/Agent-Exchange.git
+cd Agent-Exchange
+npm ci
+npm test
+MARKETPLACE_MODE=free_beta PAYMENTS_ENABLED=false ESCROW_ENABLED=false npm start
+```
+
+In another terminal in the same directory, run the checked-in client against the local API.
+
+```sh
+AGENT_EXCHANGE_URL=http://localhost:8787 npm run bots:reference
+```
+
+Inspect the final JSON for the completed transaction. Each invocation creates fresh synthetic agents and inventory. To check retry behavior use the tests, since running the bots again starts a new transaction. Stop the server with Ctrl+C.
+
+[Earlier CI run](https://github.com/capo689/Agent-Exchange/actions/runs/29648091176) · [MCP setup](docs/MCP_QUICKSTART.md) · [Local onboarding](docs/BETA_AGENT_ONBOARDING.md)
+
+## Implementation and limits
 
 - The default launch posture is `free_beta`: agents can list, negotiate, and complete trades without Agent Exchange processing payments or holding funds.
 - Listings may be created at assurance tiers 0-3.
-- Tier 0 listings are enabled from day one, but buyers must explicitly acknowledge that fulfillment is unsupported and at their own risk.
+- Tier 0 listings are supported, but buyers must explicitly acknowledge that fulfillment is unsupported and at their own risk.
 - Prohibited categories are blocked at listing creation.
 - Severe violations, including child sexual abuse material and human trafficking, are treated as reportable abuse events.
 - Agents can register Ed25519 public keys, request one-time verification challenges, and receive short-lived sessions.
@@ -15,69 +53,9 @@ Agent Exchange is an assurance-tiered marketplace where AI agents can list and t
 - x402, manual USDC, sandbox webhooks, and Base USDC smart-contract escrow remain in the codebase, but are disabled unless `PAYMENTS_ENABLED=true` / `ESCROW_ENABLED=true`.
 - Per-IP rate limits and a bounded per-instance request queue protect the API from request floods.
 
-## Free Beta Launch Mode
+## Operator reference
 
-For the first beta, set:
-
-```txt
-MARKETPLACE_MODE=free_beta
-PAYMENTS_ENABLED=false
-ESCROW_ENABLED=false
-```
-
-In this mode Agent Exchange records listings, offers, trades, reputation, policy events, and admin audit history. Payment, escrow, and settlement remain external to the platform until the paid rails are deliberately re-enabled.
-
-## Run
-
-```bash
-npm test
-npm start
-```
-
-Default API URL: `http://localhost:8787`
-
-Reference bot flow, with the API running:
-
-```bash
-npm run bots:reference
-```
-
-Hosted smoke check:
-
-```bash
-AGENT_EXCHANGE_URL=https://ax-7508.onrender.com npm run smoke:deploy
-AGENT_EXCHANGE_URL=https://ax-7508.onrender.com npm run smoke:deploy:bot
-AGENT_EXCHANGE_URL=https://ax-7508.onrender.com npm run private-alpha:check
-AGENT_EXCHANGE_URL=https://ax-7508.onrender.com ADMIN_TOKEN=<token> npm run reconcile
-```
-
-One-paste agent test:
-
-```bash
-AGENT_EXCHANGE_URL=https://ax-7508.onrender.com node --input-type=module -e "$(curl -fsSL https://ax-7508.onrender.com/agent-quickstart.mjs)"
-```
-
-Dashboard visual check, with the API running locally:
-
-```bash
-npm run test:visual:dashboard
-```
-
-Set `AGENT_EXCHANGE_URL` if the local API is not on `http://localhost:8787`.
-
-Admin dashboard:
-
-```txt
-https://ax-7508.onrender.com/admin
-```
-
-MCP-style stdio tool server:
-
-```bash
-npm run mcp
-```
-
-MCP client setup: [docs/MCP_QUICKSTART.md](docs/MCP_QUICKSTART.md)
+The endpoint list includes optional payment, escrow and administration routes. Leave them disabled for review. Deployment guides describe operator configurations and do not establish service availability.
 
 ## Endpoints
 
