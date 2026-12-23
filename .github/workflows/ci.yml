@@ -6,6 +6,9 @@ on:
     branches:
       - main
 
+permissions:
+  contents: read
+
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -29,6 +32,21 @@ jobs:
             --exclude-dir=node_modules \
             --exclude=ci.yml \
             --exclude=package-lock.json
+
+      - name: Preview safe lockfile repairs
+        run: |
+          cp package-lock.json /tmp/original-lock.json
+          npm audit fix --ignore-scripts --package-lock-only || true
+          node - <<'NODE'
+          const before = require('/tmp/original-lock.json').packages
+          const after = require('./package-lock.json').packages
+          for (const key of new Set([...Object.keys(before), ...Object.keys(after)])) {
+            if (JSON.stringify(before[key]) !== JSON.stringify(after[key])) {
+              console.log('PACKAGE-DIFF ' + JSON.stringify([key,after[key] ?? null]))
+            }
+          }
+          NODE
+          mv /tmp/original-lock.json package-lock.json
 
       - name: Audit production dependencies
         run: npm audit --omit=dev --audit-level=moderate
